@@ -52,6 +52,72 @@ window.addEventListener('scroll', () => {
     }
 });
 
+// Active nav link highlight (lightweight ScrollSpy)
+const sectionIds = ['home', 'about', 'skills', 'projects', 'internships', 'education', 'contact'];
+const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+const navLinks = Array.from(document.querySelectorAll('.navbar-nav .nav-link'))
+    .filter((a) => (a.getAttribute('href') || '').startsWith('#'));
+
+function setActiveNavLink(activeId) {
+    navLinks.forEach((link) => {
+        const href = link.getAttribute('href');
+        const isActive = href === `#${activeId}`;
+        link.classList.toggle('active', isActive);
+        link.setAttribute('aria-current', isActive ? 'page' : 'false');
+    });
+}
+
+function getCurrentSectionId() {
+    const navbarHeight = navbar ? navbar.offsetHeight : 0;
+    const scrollPos = window.scrollY + navbarHeight + 120;
+
+    for (let i = sections.length - 1; i >= 0; i--) {
+        const section = sections[i];
+        if (section.offsetTop <= scrollPos) return section.id;
+    }
+    return sections[0]?.id || 'home';
+}
+
+let navTicking = false;
+window.addEventListener('scroll', () => {
+    if (navTicking) return;
+    navTicking = true;
+    window.requestAnimationFrame(() => {
+        setActiveNavLink(getCurrentSectionId());
+        navTicking = false;
+    });
+}, { passive: true });
+
+window.addEventListener('DOMContentLoaded', () => {
+    setActiveNavLink(getCurrentSectionId());
+});
+
+// Reveal animations (IntersectionObserver)
+window.addEventListener('DOMContentLoaded', () => {
+    const revealTargets = document.querySelectorAll(
+        '.hero-badge, .hero-content h1, .hero-content .lead, .hero-metrics, .social-links, .profile-image-wrapper,' +
+        '.section-title, .title-underline, .skill-card, .project-card, .certificate-card, .contact-info-wrapper, .about-image'
+    );
+
+    revealTargets.forEach((el) => el.classList.add('reveal-on-scroll'));
+
+    if (!('IntersectionObserver' in window)) {
+        revealTargets.forEach((el) => el.classList.add('is-visible'));
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+    revealTargets.forEach((el) => observer.observe(el));
+});
+
 // Smooth Scroll for Navigation Links
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
