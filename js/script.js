@@ -1,8 +1,8 @@
 const typingText = document.querySelector('.typing-text');
 const texts = [
-    'Full-Stack Developer',
     'Software Developer',
-    'Front-End Developer'
+    'Python Developer',
+    'Full-Stack Developer'
 ];
 let textIndex = 0;
 let charIndex = 0;
